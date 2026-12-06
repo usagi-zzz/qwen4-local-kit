@@ -1,0 +1,27 @@
+--- qwen4_chat_template_original.jinja	2026-12-06 11:20:48.014111159 +0800
++++ qwen4_chat_template_patched.jinja	2026-12-06 11:20:56.657845072 +0800
+@@ -96,20 +96,16 @@
+     {{- raise_exception('Unexpected enable_thinking ' ~ enable_thinking ~ '. Expected true, false or none.') -}}
+ {%- endif -%}
+ {%- set reasoning_effort = reasoning_effort | default(none) -%}
++{#- PATCH: unknown efforts (medium/minimal...) fall back to low instead of raising -#}
+ {%- if reasoning_effort is not none and reasoning_effort not in ('xhigh', 'high', 'low', 'off') -%}
+-    {{- raise_exception('Unexpected reasoning effort ' ~ reasoning_effort ~ '. Supported efforts are xhigh, high, low and off.') -}}
++    {%- set reasoning_effort = 'low' -%}
+ {%- endif -%}
+ {%- if enable_thinking is none -%}
+     {%- set effort = reasoning_effort if reasoning_effort is not none else 'high' -%}
+ {%- elif enable_thinking -%}
+-    {%- if reasoning_effort == 'off' -%}
+-        {{- raise_exception('Conflicting thinking settings: enable_thinking=true with reasoning_effort=off.') -}}
+-    {%- endif -%}
+-    {%- set effort = reasoning_effort if reasoning_effort is not none else 'high' -%}
++    {%- set effort = reasoning_effort if reasoning_effort is not none and reasoning_effort != 'off' else 'low' -%}
+ {%- else -%}
+-    {%- if reasoning_effort is not none and reasoning_effort != 'off' -%}
+-        {{- raise_exception('Conflicting thinking settings: enable_thinking=false with reasoning_effort=' ~ reasoning_effort ~ '.') -}}
+-    {%- endif -%}
++    {#- PATCH: enable_thinking=false always wins (Qwen Code sends it for history compression) -#}
+     {%- set effort = 'off' -%}
+ {%- endif -%}
+ {%- set preserve_thinking = preserve_thinking | default(true) -%}

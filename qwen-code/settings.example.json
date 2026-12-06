@@ -1,0 +1,15 @@
+{
+  "security": { "auth": { "selectedType": "openai" } },
+  "privacy": { "usageStatisticsEnabled": false },
+  "context": { "autoCompactThreshold": 0.55 },
+  "model": {
+    "name": "qwen4",
+    "generationConfig": {
+      "timeout": 1800000,
+      "streamIdleTimeoutMs": 900000,
+      "samplingParams": { "max_tokens": 32768 },
+      "contextWindowSize": 98304,
+      "modalities": { "image": true }
+    }
+  }
+}
